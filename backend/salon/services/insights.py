@@ -170,10 +170,16 @@ class DueBack:
 
 
 def due_back(
-    *, today: date, salon: SalonSettings, window_days: int = 7, now: datetime
+    *,
+    today: date,
+    salon: SalonSettings,
+    now: datetime,
+    window_days: int = 7,
+    max_overdue_days: int = 60,
 ) -> list[DueBack]:
     """Clients whose usual return interval has passed (or passes within ``window_days``)
-    and who have nothing booked yet: the reception's call list."""
+    and who have nothing booked yet: the reception's call list. Clients more than
+    ``max_overdue_days`` past due are treated as lapsed and left off."""
     tz = salon.tz
     completed: QuerySet[Appointment] = (
         Appointment.objects.filter(
@@ -199,7 +205,7 @@ def due_back(
         last = appt.starts_at.astimezone(tz).date()
         assert appt.service.rebook_after_days is not None
         due = last + timedelta(days=appt.service.rebook_after_days)
-        if due > horizon:
+        if due > horizon or (today - due).days > max_overdue_days:
             continue
         candidate = DueBack(appt.client, appt.service.name, last, due, str(appt.staff))
         current = results.get(appt.client_id)
