@@ -86,9 +86,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {
     "default": dj_database_url.parse(
-        os.environ.get(
-            "DATABASE_URL", "postgres://chairtime:chairtime@localhost:5432/chairtime"
-        ),
+        os.environ.get("DATABASE_URL", "postgres://chairtime:chairtime@localhost:5432/chairtime"),
         conn_max_age=int(os.environ.get("DATABASE_CONN_MAX_AGE", "60")),
     )
 }

@@ -11,7 +11,7 @@ from .models import User
 class EmailBackend(ModelBackend):
     """Authenticate with an email address (case-insensitive) and password."""
 
-    def authenticate(  # type: ignore[override]
+    def authenticate(
         self,
         request: HttpRequest | None,
         username: str | None = None,
