@@ -17,7 +17,7 @@
       <div class="grid gap-3 sm:grid-cols-2">
       {% for s in services %}
         <label class="relative block">
-          <input class="peer sr-only" type="radio" name="service" value="{{ s.pk }}" {% if s.pk|stringformat:"s" == service_id %}checked{% endif %} hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change">
+          <input class="peer sr-only" type="radio" name="service" value="{{ s.pk }}" {% if s.pk|stringformat:"s" == service_id %}checked{% endif %} hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change" hx-sync="closest form:queue last">
           <span class="block h-full cursor-pointer rounded-xl border border-line bg-white p-4 transition peer-checked:border-plum-600 peer-checked:bg-plum-50 peer-checked:ring-1 peer-checked:ring-plum-600 peer-focus-visible:ring-2 peer-focus-visible:ring-plum-200 hover:border-plum-200">
             <span class="flex items-baseline justify-between gap-2"><span class="font-semibold">{{ s.name }}</span><span class="text-sm font-semibold whitespace-nowrap">{{ s.price|money:salon }}</span></span>
             <span class="mt-1 block text-xs text-muted">{{ s.duration_minutes|minutes }}{% if s.description %} · {{ s.description }}{% endif %}</span>
@@ -33,17 +33,17 @@
     <div class="mt-4 grid gap-4 sm:grid-cols-2">
       <div>
         <label class="label" for="staff">With</label>
-        <select id="staff" name="staff" class="input" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change">
+        <select id="staff" name="staff" class="input" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change" hx-sync="closest form:queue last">
           <option value="">Anyone available</option>
           {% for u in team %}<option value="{{ u.pk }}" {% if u.pk|stringformat:"s" == staff_id %}selected{% endif %}>{{ u.display_name }}{% if u.bio %} · {{ u.bio }}{% endif %}</option>{% endfor %}
         </select>
       </div>
       <div>
         <label class="label" for="date">Day</label>
-        <input id="date" name="date" type="date" class="input" value="{{ date }}" min="{{ min_date }}" max="{{ max_date }}" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change">
+        <input id="date" name="date" type="date" class="input" value="{{ date }}" min="{{ min_date }}" max="{{ max_date }}" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-target="#slots" hx-trigger="change" hx-sync="closest form:queue last">
       </div>
     </div>
-    <div id="slots" class="mt-5" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-trigger="load" aria-live="polite"><p class="text-sm text-muted">Loading free times…</p></div>
+    <div id="slots" class="mt-5" hx-get="{% url 'online-slots' %}" hx-include="#online-form" hx-trigger="load" hx-sync="closest form:queue last" aria-live="polite"><p class="text-sm text-muted">Loading free times…</p></div>
   </section>
 
   <section class="card p-5">

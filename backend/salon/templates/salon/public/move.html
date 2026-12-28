@@ -9,13 +9,13 @@
   <section class="card p-5">
     <div class="grid gap-4 sm:grid-cols-2">
       <div><label class="label" for="staff">With</label>
-        <select id="staff" name="staff" class="input" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-target="#slots" hx-trigger="change">
+        <select id="staff" name="staff" class="input" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-target="#slots" hx-trigger="change" hx-sync="closest form:queue last">
           {% for u in team %}<option value="{{ u.pk }}" {% if u.pk == appointment.staff_id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
           <option value="">Anyone available</option>
         </select></div>
-      <div><label class="label" for="date">Day</label><input id="date" name="date" type="date" class="input" value="{{ date }}" min="{{ min_date }}" max="{{ max_date }}" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-target="#slots" hx-trigger="change"></div>
+      <div><label class="label" for="date">Day</label><input id="date" name="date" type="date" class="input" value="{{ date }}" min="{{ min_date }}" max="{{ max_date }}" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-target="#slots" hx-trigger="change" hx-sync="closest form:queue last"></div>
     </div>
-    <div id="slots" class="mt-5" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-trigger="load"><p class="text-sm text-muted">Loading free times…</p></div>
+    <div id="slots" class="mt-5" hx-get="{% url 'manage-slots' appointment.manage_token %}" hx-include="#move-form" hx-trigger="load" hx-sync="closest form:queue last"><p class="text-sm text-muted">Loading free times…</p></div>
   </section>
   <div class="card flex flex-wrap items-center justify-between gap-3 p-4"><p class="text-sm font-medium" data-summary>Pick a time to continue.</p><button class="btn-primary" data-submit disabled>Move my appointment</button></div>
 </form>

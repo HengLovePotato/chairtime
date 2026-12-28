@@ -31,8 +31,4 @@ export function installPanel(root: Document = document): void {
     // Clicking the backdrop (the dialog element itself) closes it too.
     if (el instanceof HTMLDialogElement && el.id === "panel") closePanel(root);
   });
-  const auto = root.querySelector<HTMLElement>("[data-open-panel]");
-  if (auto?.dataset.openPanel) {
-    auto.click();
-  }
 }

@@ -19,5 +19,5 @@
   </div>
 </div>
 {% include "salon/day/_sheet.html" %}
-{% if open_id %}<button type="button" class="hidden" data-open-panel="{{ open_id }}" hx-get="{% url 'appointment' open_id %}" hx-target="#panel-body"></button>{% endif %}
+{% if open_id %}<div hidden hx-get="{% url 'appointment' open_id %}" hx-target="#panel-body" hx-trigger="load"></div>{% endif %}
 {% endblock %}
