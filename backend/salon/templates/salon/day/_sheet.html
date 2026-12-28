@@ -29,14 +29,18 @@
           {% for top, label in sheet.hours %}{% if not forloop.first %}<div class="hour-line border-t border-line/70" style="--top: {{ top }}"></div>{% endif %}{% endfor %}
           {% for b in col.blocks %}
             {% if b.kind == "closed" %}
-              <div class="block closed-stripes" style="--top: {{ b.top }}; --h: {{ b.height }}; left: 0; right: 0"></div>
+              <div class="slab closed-stripes" style="--top: {{ b.top }}; --h: {{ b.height }}; left: 0; right: 0"></div>
             {% elif b.kind == "off" %}
-              <div class="block rounded-lg border border-dashed border-stone-300 bg-stone-50 p-2 text-xs font-medium text-stone-500" style="--top: {{ b.top }}; --h: {{ b.height }}">Off · {{ b.label }}</div>
+              <div class="slab rounded-lg border border-dashed border-stone-300 bg-stone-50 p-2 text-xs font-medium text-stone-500" style="--top: {{ b.top }}; --h: {{ b.height }}">Off · {{ b.label }}</div>
             {% else %}{% with a=b.appointment %}
-              <button type="button" class="block overflow-hidden rounded-lg border border-l-4 px-2 py-1 text-left text-xs shadow-xs transition hover:z-10 hover:shadow-md status-{{ a.status }}" style="--top: {{ b.top }}; --h: {{ b.height }}; border-left-color: {{ a.staff.color }}" hx-get="{% url 'appointment' a.pk %}" hx-target="#panel-body" data-appointment="{{ a.pk }}" aria-label="{{ a.starts_at|time:'H:i' }} {{ a.client.full_name }}, {{ a.service.name }}, {{ a.get_status_display }}">
+              <button type="button" class="slab overflow-hidden rounded-lg border border-l-4 px-2 py-1 text-left text-xs shadow-xs transition hover:z-10 hover:shadow-md status-{{ a.status }}" style="--top: {{ b.top }}; --h: {{ b.height }}; border-left-color: {{ a.staff.color }}" hx-get="{% url 'appointment' a.pk %}" hx-target="#panel-body" data-appointment="{{ a.pk }}" aria-label="{{ a.starts_at|time:'H:i' }} {{ a.client.full_name }}, {{ a.service.name }}, {{ a.get_status_display }}">
+                {% if b.height < 28 %}
+                <span class="block truncate leading-tight"><span class="font-semibold tabular-nums">{{ a.starts_at|time:"H:i" }}</span> <span class="font-semibold">{{ a.client.full_name }}</span> · {{ a.service.name }}</span>
+                {% else %}
                 <span class="flex items-baseline justify-between gap-1"><span class="font-semibold tabular-nums">{{ a.starts_at|time:"H:i" }}</span>{% if a.source == "online" %}<span class="text-[10px] font-semibold uppercase opacity-70">online</span>{% endif %}</span>
                 <span class="block truncate font-semibold">{{ a.client.full_name }}</span>
                 {% if b.height >= 40 %}<span class="block truncate opacity-80">{{ a.service.name }}</span>{% endif %}
+                {% endif %}
               </button>
             {% endwith %}{% endif %}
           {% endfor %}

@@ -84,7 +84,8 @@ def get_item(mapping: dict[Any, Any], key: Any) -> Any:
 def messages_json(messages: list[Message]) -> str:
     levels = {"success": "success", "error": "error", "warning": "error", "info": "info"}
     return json.dumps(
-        [{"message": str(m), "level": levels.get(m.level_tag, "info")} for m in messages]
+        [{"message": str(m), "level": levels.get(m.level_tag, "info")} for m in messages],
+        ensure_ascii=False,
     )
 
 

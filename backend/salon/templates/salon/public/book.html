@@ -6,7 +6,7 @@
 {% if not salon.online_booking_enabled %}
   <div class="card mt-6 p-6"><p class="font-semibold">Online booking is paused right now.</p><p class="mt-1 text-sm text-muted">Please call us{% if salon.phone %} on <a class="text-plum-700 underline" href="tel:{{ salon.phone|cut:' ' }}">{{ salon.phone }}</a>{% endif %} to book.</p></div>
 {% else %}
-<p class="mt-2 text-muted">Choose a service and a time; we'll send nothing until you confirm. You can move or cancel up to {{ salon.cancel_cutoff_hours }} hours before.</p>
+<p class="mt-2 text-muted">Choose a service and a free time, then leave your details. You'll get a private link to move or cancel up to {{ salon.cancel_cutoff_hours }} hours before.</p>
 {% if errors %}<div class="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert"><ul class="list-inside list-disc">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 <form method="post" id="online-form" class="mt-6 space-y-6" data-slot-picker novalidate>
   {% csrf_token %}
