@@ -1,0 +1,9 @@
+# Runtime dependencies (pinned). Upgrade with care; Dependabot opens PRs weekly.
+Django==6.1.4
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+psycopg[binary]==3.3.11
+dj-database-url==3.2.0
+django-htmx==1.29.0
+gunicorn==27.0.1
+whitenoise==6.12.0
