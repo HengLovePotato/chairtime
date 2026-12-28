@@ -34,10 +34,10 @@ module = ["dj_database_url.*", "django_htmx.*", "drf_spectacular.*", "whitenoise
 ignore_missing_imports = true
 
 [tool.django-stubs]
-django_settings_module = "config.settings"
+django_settings_module = "config.test_settings"
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
+DJANGO_SETTINGS_MODULE = "config.test_settings"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
 addopts = "-q --strict-markers --reuse-db"

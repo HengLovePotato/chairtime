@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import NoReturn
 
 from django.db import IntegrityError, transaction
 
@@ -24,7 +25,7 @@ from ..models import (
     Service,
     Source,
 )
-from .availability import check_slot, find_slots
+from .availability import bookable_staff, check_slot, find_slots
 from .errors import DomainError, NotPermitted, SlotUnavailable, TransitionNotAllowed
 
 EXCLUSION_VIOLATION = "23P01"
@@ -154,7 +155,7 @@ def book(
             None,
         )
         if slot is None:
-            raise SlotUnavailable("overlap", "That time is no longer available.")
+            _explain_no_slot(service, start, now=now, online=online, salon=salon)
         candidate_ids = slot.staff_ids
     else:
         candidate_ids = [staff.pk]
@@ -178,6 +179,33 @@ def book(
             last_error = error
     assert last_error is not None
     raise last_error
+
+
+#: Refusals that don't depend on which stylist is asked.
+POLICY_CODES = frozenset(
+    {"too_soon", "too_far", "in_past", "service_inactive", "service_not_online"}
+)
+
+
+def _explain_no_slot(
+    service: Service, start: datetime, *, now: datetime, online: bool, salon: SalonSettings
+) -> NoReturn:
+    """Nobody is free at ``start``: say why when the reason is a booking rule."""
+    candidates = bookable_staff(service)
+    if candidates:
+        try:
+            check_slot(
+                staff=candidates[0][0],
+                service=service,
+                start=start,
+                now=now,
+                online=online,
+                salon=salon,
+            )
+        except SlotUnavailable as error:
+            if error.code in POLICY_CODES:
+                raise
+    raise SlotUnavailable("overlap", "That time is no longer available.")
 
 
 @transaction.atomic
