@@ -16,6 +16,11 @@ export default tseslint.config(
     },
   },
   {
+    // Tests assert on vi.fn() mocks assigned to DOM methods.
+    files: ["src/**/*.test.ts"],
+    rules: { "@typescript-eslint/unbound-method": "off" },
+  },
+  {
     files: ["eslint.config.js"],
     extends: [tseslint.configs.disableTypeChecked],
   },

@@ -156,7 +156,7 @@
 .day-grid {
   --ppm: 1.6px;
 }
-.day-grid .block {
+.day-grid .slab {
   position: absolute;
   left: 4px;
   right: 4px;
