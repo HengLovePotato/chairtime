@@ -1,0 +1,11 @@
+{% load salon_tags %}
+{% if visits %}
+<ul class="divide-y divide-line">
+  {% for a in visits %}
+  <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+    <span><a class="font-semibold hover:underline" href="{% url 'appointment' a.pk %}">{{ a.starts_at|date:"D j M Y, H:i" }}</a> · {{ a.service.name }} <span class="text-muted">with {{ a.staff.display_name }}</span></span>
+    <span class="flex items-center gap-2"><span class="tabular-nums text-muted">{{ a.price|money:salon }}</span>{% if a.late_cancellation %}<span class="badge bg-amber-100 text-amber-900">Late</span>{% endif %}{% status_badge a.status %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="px-4 py-6 text-sm text-muted">{{ empty }}</p>{% endif %}

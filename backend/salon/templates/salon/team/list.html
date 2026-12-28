@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% load salon_tags %}
+{% block title %}Team & hours{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="text-3xl font-semibold">Team &amp; hours</h1><p class="mt-1 text-sm text-muted">Who works when, and what each person does.</p></div>
+  <a class="btn-primary" href="{% url 'team-new' %}">{% include "salon/partials/icon.html" with name="plus" cls="size-4" %}Add team member</a>
+</div>
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  {% for row in rows %}{% with m=row.member %}
+  <a href="{% url 'team-member' m.pk %}" class="card block p-5 transition hover:border-plum-200 hover:shadow-md {% if not m.is_active %}opacity-60{% endif %}">
+    <div class="flex items-center gap-3">
+      <span class="grid size-11 place-items-center rounded-full text-sm font-semibold text-white" style="background: {{ m.color }}">{{ m.display_name|make_list|first }}</span>
+      <div><p class="font-semibold">{{ m.display_name }}</p><p class="text-xs text-muted">{{ m.get_role_display }}{% if not m.is_active %} · switched off{% endif %}</p></div>
+    </div>
+    <dl class="mt-4 grid grid-cols-3 gap-2 text-sm">
+      <div><dt class="text-xs text-muted">Weekly</dt><dd class="font-semibold">{{ row.weekly|hours }}</dd></div>
+      <div><dt class="text-xs text-muted">Services</dt><dd class="font-semibold">{{ row.skills }}</dd></div>
+      <div><dt class="text-xs text-muted">Bookable</dt><dd class="font-semibold">{{ m.takes_bookings|yesno:"Yes,No" }}</dd></div>
+    </dl>
+    <p class="mt-3 text-xs text-muted">{{ row.days|join:" · "|default:"No hours set" }}</p>
+  </a>
+  {% endwith %}{% endfor %}
+</div>
+{% endblock %}

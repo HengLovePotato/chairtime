@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block title %}{% if service %}{{ service.name }}{% else %}New service{% endif %}{% endblock %}
+{% block content %}
+<a class="text-sm font-medium text-plum-700" href="{% url 'services' %}">← Services</a>
+<h1 class="mt-2 text-3xl font-semibold">{% if service %}{{ service.name }}{% else %}New service{% endif %}</h1>
+<form method="post" class="card mt-6 max-w-2xl space-y-4 p-5" novalidate>
+  {% csrf_token %}
+  {% include "salon/partials/form_fields.html" %}
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <button class="btn-primary">Save service</button>
+    {% if service %}<button class="btn-danger" name="delete" value="1" formnovalidate>Delete</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

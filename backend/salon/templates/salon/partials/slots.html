@@ -1,0 +1,28 @@
+{% load salon_tags %}
+<div data-slots>
+{% if not service %}
+  <p class="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">Choose a service to see free times.</p>
+{% elif not groups %}
+  <p class="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted" data-empty>No free times on {{ day|date:"l j F" }}{% if member %} with {{ member.display_name }}{% endif %}. Try another day{% if member %} or anyone{% endif %}.</p>
+{% else %}
+  <fieldset>
+    <legend class="sr-only">Available times on {{ day|date:"l j F" }}</legend>
+    {% for name, slots in groups %}
+    <p class="mt-3 mb-2 text-xs font-semibold tracking-wide text-muted uppercase first:mt-0">{{ name }}</p>
+    <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      {% for slot in slots %}
+      {% with start=slot.start|date:"H:i" %}
+      <label class="relative block">
+        <input class="peer sr-only" type="radio" name="slot" required
+          value="{{ slot.start|iso }}|{% if member %}{{ member.pk }}{% elif pin_staff %}{{ slot.staff_ids.0 }}{% endif %}"
+          data-label="{{ day|date:'D j M' }} · {{ start }}{% if member %} with {{ member.display_name }}{% elif slot.staff_ids|length == 1 %} with {{ names|get_item:slot.staff_ids.0 }}{% endif %}"
+          {% if selected == slot.start|iso %}checked{% endif %}>
+        <span class="slot block" {% if not member and not online %}title="Free: {% for sid in slot.staff_ids %}{{ names|get_item:sid }}{% if not forloop.last %}, {% endif %}{% endfor %}"{% endif %}>{{ start }}{% if not member and not online %}<span class="block text-[10px] font-medium opacity-70">{{ slot.staff_ids|length }} free</span>{% endif %}</span>
+      </label>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </fieldset>
+{% endif %}
+</div>

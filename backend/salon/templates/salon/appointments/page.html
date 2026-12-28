@@ -1,0 +1,6 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ appointment.client.full_name }}{% endblock %}
+{% block content %}
+<a class="text-sm font-medium text-plum-700" href="{% url 'day' %}?date={{ appointment.starts_at|date:'Y-m-d' }}">← Day sheet</a>
+<div class="panel-host card mt-4 max-w-xl overflow-hidden">{% include "salon/appointments/_panel.html" %}</div>
+{% endblock %}

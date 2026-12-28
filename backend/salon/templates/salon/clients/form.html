@@ -1,0 +1,11 @@
+{% extends "layouts/app.html" %}
+{% block title %}{% if client %}Edit {{ client.full_name }}{% else %}New client{% endif %}{% endblock %}
+{% block content %}
+<a class="text-sm font-medium text-plum-700" href="{% if client %}{% url 'client' client.pk %}{% else %}{% url 'clients' %}{% endif %}">← Back</a>
+<h1 class="mt-2 text-3xl font-semibold">{% if client %}Edit {{ client.full_name }}{% else %}New client{% endif %}</h1>
+<form method="post" class="card mt-6 max-w-2xl space-y-4 p-5" novalidate>
+  {% csrf_token %}
+  {% include "salon/partials/form_fields.html" %}
+  <div class="flex gap-2"><button class="btn-primary">Save</button><a class="btn-ghost" href="{% if client %}{% url 'client' client.pk %}{% else %}{% url 'clients' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

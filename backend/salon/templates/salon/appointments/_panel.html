@@ -1,0 +1,64 @@
+{% load salon_tags %}
+<article class="flex min-h-full flex-col" data-panel="{{ appointment.pk }}">
+  <header class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">{% status_badge appointment.status %}{% if appointment.late_cancellation %}<span class="badge bg-amber-100 text-amber-900">Late cancellation</span>{% endif %}{% if appointment.source == "online" %}<span class="badge bg-plum-50 text-plum-700">Booked online</span>{% endif %}</div>
+      <h2 class="mt-2 text-2xl font-semibold"><a class="hover:underline" href="{% url 'client' appointment.client_id %}">{{ appointment.client.full_name }}</a></h2>
+      <p class="text-sm text-muted">{{ appointment.service.name }} with {{ appointment.staff.display_name }}</p>
+    </div>
+    <button type="button" class="btn-ghost -mr-2 px-2" data-close-panel aria-label="Close">{% include "salon/partials/icon.html" with name="x" %}</button>
+  </header>
+
+  <div class="flex-1 space-y-5 px-5 py-5">
+    {% if error %}<div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{{ error }}</div>{% endif %}
+    {% if standing.flagged %}
+      <div class="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{% include "salon/partials/icon.html" with name="flag" cls="size-5 shrink-0" %}<span>{{ standing.no_shows }} no-shows in the last year. Consider confirming by phone.</span></div>
+    {% endif %}
+
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+      <div><dt class="text-xs text-muted">When</dt><dd class="font-semibold">{{ appointment.starts_at|date:"D j M" }}<br>{{ appointment.starts_at|time:"H:i" }}–{{ appointment.ends_at|time:"H:i" }}</dd></div>
+      <div><dt class="text-xs text-muted">Price</dt><dd class="font-semibold">{{ appointment.price|money:salon }}</dd></div>
+      <div><dt class="text-xs text-muted">Phone</dt><dd>{% if appointment.client.phone %}<a class="text-plum-700 underline" href="tel:{{ appointment.client.phone|cut:' ' }}">{{ appointment.client.phone }}</a>{% else %}–{% endif %}</dd></div>
+      <div><dt class="text-xs text-muted">Visits</dt><dd>{{ standing.completed_visits }} completed</dd></div>
+    </dl>
+
+    {% if appointment.client_note %}<div class="rounded-xl bg-plum-50 px-3 py-2 text-sm"><p class="text-xs font-semibold text-plum-700">Client's note</p><p>{{ appointment.client_note }}</p></div>{% endif %}
+    {% if appointment.notes %}<div class="rounded-xl bg-stone-50 px-3 py-2 text-sm"><p class="text-xs font-semibold text-muted">Desk note</p><p>{{ appointment.notes }}</p></div>{% endif %}
+    {% if appointment.client.notes %}<div class="rounded-xl bg-stone-50 px-3 py-2 text-sm"><p class="text-xs font-semibold text-muted">Client file</p><p class="whitespace-pre-line">{{ appointment.client.notes }}</p></div>{% endif %}
+    {% if appointment.cancel_reason %}<p class="text-sm text-muted">Reason: {{ appointment.cancel_reason }}</p>{% endif %}
+
+    {% if actions or can_move %}
+    <section aria-label="Actions" class="space-y-2">
+      <div class="flex flex-wrap gap-2">
+        {% for action in actions %}{% if action.name != "cancel" %}
+          <button class="{% if action.tone == 'primary' %}btn-primary{% elif action.tone == 'success' %}btn-success{% elif action.tone == 'danger' %}btn-danger{% else %}btn-secondary{% endif %}" hx-post="{% url 'appointment-act' appointment.pk action.name %}" hx-target="closest .panel-host" hx-disabled-elt="this" data-action="{{ action.name }}">{{ action.label }}</button>
+        {% endif %}{% endfor %}
+        {% if can_move %}<a class="btn-secondary" href="{% url 'appointment-move' appointment.pk %}">Move</a>{% endif %}
+      </div>
+      {% for action in actions %}{% if action.name == "cancel" %}
+      <details class="rounded-xl border border-line px-3 py-2">
+        <summary class="cursor-pointer text-sm font-semibold text-rose-700">Cancel appointment…</summary>
+        <form class="mt-3 space-y-2" hx-post="{% url 'appointment-act' appointment.pk 'cancel' %}" hx-target="closest .panel-host">
+          <label class="label" for="cancel-reason">Reason (optional)</label>
+          <input id="cancel-reason" class="input" name="reason" maxlength="200" placeholder="e.g. Client is unwell">
+          <button class="btn-danger" data-action="cancel">Confirm cancellation</button>
+        </form>
+      </details>
+      {% endif %}{% endfor %}
+    </section>
+    {% endif %}
+
+    <section>
+      <h3 class="text-sm font-semibold">History</h3>
+      <ol class="mt-2 space-y-2 border-l border-line pl-4 text-sm">
+        {% for e in events %}
+        <li class="relative"><span class="absolute top-1.5 -left-[21px] size-2.5 rounded-full border-2 border-white bg-plum-500"></span>
+          <p><span class="font-medium">{% if e.to_status %}{{ e.to_status|status_label }}{% else %}{{ e.kind|capfirst }}{% endif %}</span>{% if e.kind == "rescheduled" %} · moved{% endif %} <span class="text-muted">by {{ e.actor_label }}</span></p>
+          <p class="text-xs text-muted">{{ e.at|date:"D j M, H:i" }}{% if e.detail %} · {{ e.detail }}{% endif %}</p>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+  <footer class="border-t border-line px-5 py-3 text-right text-xs"><a class="text-plum-700 underline" href="{% url 'appointment' appointment.pk %}">Open as a page</a></footer>
+</article>

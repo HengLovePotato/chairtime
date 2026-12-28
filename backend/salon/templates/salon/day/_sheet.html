@@ -1,0 +1,66 @@
+{% load salon_tags %}
+<div id="day" hx-get="{% url 'day' %}?date={{ day|iso }}" hx-trigger="day-changed from:body, every 60s" hx-swap="outerHTML">
+  <dl class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+    <div class="card px-4 py-3"><dt class="text-xs font-medium text-muted">Appointments</dt><dd class="mt-1 text-2xl font-semibold tabular-nums" data-stat="count">{{ stats.count }}</dd></div>
+    <div class="card px-4 py-3"><dt class="text-xs font-medium text-muted">Chair time booked</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ stats.booked|hours }}</dd></div>
+    <div class="card px-4 py-3"><dt class="text-xs font-medium text-muted">Utilisation</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ stats.utilisation }}%</dd></div>
+    <div class="card px-4 py-3"><dt class="text-xs font-medium text-muted">Expected takings</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ stats.takings|money:salon }}</dd></div>
+    <div class="card col-span-2 px-4 py-3 md:col-span-1"><dt class="text-xs font-medium text-muted">Waiting now</dt><dd class="mt-1 text-2xl font-semibold tabular-nums">{{ stats.waiting }}</dd></div>
+  </dl>
+
+  {% if sheet.columns %}
+  <div class="card mt-6 overflow-x-auto">
+    <div class="day-grid" data-day-grid data-grid-start="{{ sheet.grid_start|iso }}" data-grid-minutes="{{ sheet.total_minutes }}" style="min-width: calc(4rem + {{ sheet.columns|length }} * 11rem)">
+      <div class="sticky top-0 z-10 flex border-b border-line bg-white/95 backdrop-blur">
+        <div class="w-16 shrink-0"></div>
+        {% for col in sheet.columns %}
+        <div class="min-w-44 flex-1 border-l border-line px-3 py-3">
+          <p class="flex items-center gap-2 text-sm font-semibold"><span class="size-2.5 rounded-full" style="background: {{ col.staff.color }}"></span>{{ col.staff.display_name }}</p>
+          <p class="mt-0.5 text-xs text-muted">{% if col.working_minutes %}{{ col.booked_minutes|hours }} of {{ col.working_minutes|hours }} · {{ col.utilisation }}%{% else %}Not working{% endif %}</p>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="relative flex" style="height: calc({{ sheet.total_minutes }} * var(--ppm))">
+        <div class="relative w-16 shrink-0">
+          {% for top, label in sheet.hours %}<span class="hour-line -mt-2 pr-2 text-right text-[11px] font-medium text-muted tabular-nums" style="--top: {{ top }}">{% if not forloop.first %}{{ label }}{% endif %}</span>{% endfor %}
+        </div>
+        {% for col in sheet.columns %}
+        <div class="relative min-w-44 flex-1 border-l border-line" data-column="{{ col.staff.pk }}">
+          {% for top, label in sheet.hours %}{% if not forloop.first %}<div class="hour-line border-t border-line/70" style="--top: {{ top }}"></div>{% endif %}{% endfor %}
+          {% for b in col.blocks %}
+            {% if b.kind == "closed" %}
+              <div class="block closed-stripes" style="--top: {{ b.top }}; --h: {{ b.height }}; left: 0; right: 0"></div>
+            {% elif b.kind == "off" %}
+              <div class="block rounded-lg border border-dashed border-stone-300 bg-stone-50 p-2 text-xs font-medium text-stone-500" style="--top: {{ b.top }}; --h: {{ b.height }}">Off · {{ b.label }}</div>
+            {% else %}{% with a=b.appointment %}
+              <button type="button" class="block overflow-hidden rounded-lg border border-l-4 px-2 py-1 text-left text-xs shadow-xs transition hover:z-10 hover:shadow-md status-{{ a.status }}" style="--top: {{ b.top }}; --h: {{ b.height }}; border-left-color: {{ a.staff.color }}" hx-get="{% url 'appointment' a.pk %}" hx-target="#panel-body" data-appointment="{{ a.pk }}" aria-label="{{ a.starts_at|time:'H:i' }} {{ a.client.full_name }}, {{ a.service.name }}, {{ a.get_status_display }}">
+                <span class="flex items-baseline justify-between gap-1"><span class="font-semibold tabular-nums">{{ a.starts_at|time:"H:i" }}</span>{% if a.source == "online" %}<span class="text-[10px] font-semibold uppercase opacity-70">online</span>{% endif %}</span>
+                <span class="block truncate font-semibold">{{ a.client.full_name }}</span>
+                {% if b.height >= 40 %}<span class="block truncate opacity-80">{{ a.service.name }}</span>{% endif %}
+              </button>
+            {% endwith %}{% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="now-line" hidden aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card mt-6 p-10 text-center text-muted">Nobody takes bookings yet. Add a stylist under Team &amp; hours.</div>
+  {% endif %}
+
+  {% if sheet.inactive %}
+  <section class="mt-6">
+    <h2 class="text-lg font-semibold">Cancelled &amp; no-shows</h2>
+    <ul class="mt-2 divide-y divide-line card">
+      {% for a in sheet.inactive %}
+      <li><button type="button" class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-plum-50" hx-get="{% url 'appointment' a.pk %}" hx-target="#panel-body">
+        <span><span class="font-semibold tabular-nums">{{ a.starts_at|time:"H:i" }}</span> {{ a.client.full_name }} · {{ a.service.name }} · {{ a.staff.display_name }}</span>
+        <span class="flex items-center gap-2">{% if a.late_cancellation %}<span class="badge bg-amber-100 text-amber-900">Late</span>{% endif %}{% status_badge a.status %}</span>
+      </button></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>

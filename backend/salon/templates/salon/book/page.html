@@ -1,0 +1,81 @@
+{% extends "layouts/app.html" %}
+{% load salon_tags %}
+{% block title %}New booking{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-semibold">New booking</h1>
+<p class="mt-1 text-sm text-muted">Pick the service, then a free time. “Anyone” shares bookings fairly by giving the time to whoever is least booked that day.</p>
+
+{% if errors %}
+<div class="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+  <ul class="list-inside list-disc">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" class="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]" data-slot-picker data-needs-client="1" id="booking-form">
+  {% csrf_token %}
+  <div class="space-y-6">
+    <section class="card p-5">
+      <h2 class="text-lg font-semibold">1 · Service and time</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="label" for="service">Service</label>
+          <select id="service" name="service" class="input" required hx-get="{% url 'book-slots' %}" hx-include="#booking-form" hx-target="#slots" hx-trigger="change">
+            <option value="">Choose…</option>
+            {% regroup services by category as groups %}
+            {% for g in groups %}<optgroup label="{{ g.grouper|default:'Other' }}">{% for s in g.list %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == service_id %}selected{% endif %}>{{ s.name }} · {{ s.duration_minutes|minutes }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="label" for="staff">Stylist</label>
+          <select id="staff" name="staff" class="input" hx-get="{% url 'book-slots' %}" hx-include="#booking-form" hx-target="#slots" hx-trigger="change">
+            <option value="">Anyone</option>
+            {% for u in team %}<option value="{{ u.pk }}" {% if u.pk|stringformat:"s" == staff_id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="label" for="date">Day</label>
+          <input id="date" name="date" type="date" class="input" value="{{ date }}" required hx-get="{% url 'book-slots' %}" hx-include="#booking-form" hx-target="#slots" hx-trigger="change">
+        </div>
+      </div>
+      <div id="slots" class="mt-5" hx-get="{% url 'book-slots' %}" hx-include="#booking-form" hx-trigger="load" aria-live="polite">
+        <p class="text-sm text-muted">Loading free times…</p>
+      </div>
+    </section>
+
+    <section class="card p-5">
+      <h2 class="text-lg font-semibold">2 · Client</h2>
+      {% if client %}
+        <label class="mt-3 block">
+          <input class="peer sr-only" type="radio" name="client" value="{{ client.pk }}" checked>
+          <span class="block rounded-xl border border-plum-600 bg-plum-50 px-3 py-2 text-sm"><span class="font-semibold">{{ client.full_name }}</span> <span class="text-muted">{{ client.phone }}</span></span>
+        </label>
+        <p class="mt-2 text-xs"><a class="text-plum-700 underline" href="?{% if service_id %}service={{ service_id }}&amp;{% endif %}date={{ date }}">Choose someone else</a></p>
+      {% else %}
+        <label class="label mt-3" for="client-search">Find a client</label>
+        <input id="client-search" class="input" type="search" name="q" placeholder="Name, phone or email" autocomplete="off" hx-get="{% url 'client-pick' %}" hx-trigger="input changed delay:250ms, search" hx-target="#client-results">
+        <div id="client-results" class="mt-3"><p class="px-1 text-xs text-muted">Type at least two letters of a name, phone or email.</p></div>
+        <details class="mt-4 rounded-xl border border-line px-4 py-3" {% if new_client.first_name %}open{% endif %}>
+          <summary class="cursor-pointer text-sm font-semibold text-plum-700">New client</summary>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div><label class="label" for="new_first_name">First name</label><input id="new_first_name" class="input" name="new_first_name" value="{{ new_client.first_name }}" maxlength="60"></div>
+            <div><label class="label" for="new_last_name">Last name</label><input id="new_last_name" class="input" name="new_last_name" value="{{ new_client.last_name }}" maxlength="60"></div>
+            <div><label class="label" for="new_phone">Phone</label><input id="new_phone" class="input" name="new_phone" value="{{ new_client.phone }}" maxlength="30" inputmode="tel"></div>
+            <div><label class="label" for="new_email">Email</label><input id="new_email" class="input" name="new_email" value="{{ new_client.email }}" type="email"></div>
+          </div>
+        </details>
+      {% endif %}
+      <label class="label mt-4" for="notes">Desk note (optional)</label>
+      <textarea id="notes" class="input" name="notes" rows="2" maxlength="500" placeholder="Anything the stylist should know">{{ notes }}</textarea>
+    </section>
+  </div>
+
+  <aside class="lg:sticky lg:top-8 lg:self-start">
+    <div class="card p-5">
+      <h2 class="text-lg font-semibold">Summary</h2>
+      <p class="mt-2 text-sm text-muted" data-summary>Pick a time to continue.</p>
+      <button class="btn-primary mt-4 w-full py-2.5" data-submit disabled>Book appointment</button>
+      <p class="mt-3 text-xs text-muted">Availability is checked again when you book, so two people can't take the same chair.</p>
+    </div>
+  </aside>
+</form>
+{% endblock %}

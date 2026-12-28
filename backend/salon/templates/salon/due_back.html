@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% block title %}Due back{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-semibold">Due back</h1>
+<p class="mt-1 max-w-2xl text-sm text-muted">Clients whose usual rebooking interval has passed, or passes this week, and who have nothing booked. Anyone more than 60 days overdue counts as lapsed and drops off the list.</p>
+<div class="card mt-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Client</th><th>Last service</th><th>Last visit</th><th>Due</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for item in rows %}{% with r=item.row %}
+      <tr>
+        <td><a class="font-semibold hover:underline" href="{% url 'client' r.client.pk %}">{{ r.client.full_name }}</a><br><span class="text-xs text-muted">{% if r.client.phone %}<a class="underline" href="tel:{{ r.client.phone|cut:' ' }}">{{ r.client.phone }}</a>{% else %}{{ r.client.email|default:"" }}{% endif %}</span></td>
+        <td>{{ r.service_name }}<br><span class="text-xs text-muted">with {{ r.stylist }}</span></td>
+        <td class="whitespace-nowrap">{{ r.last_visit|date:"j M Y" }}</td>
+        <td class="whitespace-nowrap">{{ r.due_on|date:"j M" }}
+          {% if item.overdue > 0 %}<span class="badge ml-1 bg-rose-100 text-rose-800">{{ item.overdue }} day{{ item.overdue|pluralize }} over</span>
+          {% elif item.overdue == 0 %}<span class="badge ml-1 bg-amber-100 text-amber-900">Today</span>
+          {% else %}<span class="badge ml-1 bg-plum-50 text-plum-700">in {{ item.due_in }} day{{ item.due_in|pluralize }}</span>{% endif %}
+        </td>
+        <td class="text-right"><a class="btn-secondary btn-sm" href="{% url 'book' %}?client={{ r.client.pk }}&amp;service={{ item.service_id }}&amp;staff={{ item.staff_id }}">Book</a></td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5" class="py-10 text-center text-muted">Nobody is due back this week. 🎉</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

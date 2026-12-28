@@ -1,0 +1,43 @@
+{% extends "layouts/public.html" %}
+{% load salon_tags %}
+{% block title %}Your appointment{% endblock %}
+{% block content %}
+{% if is_new %}
+<div class="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900" role="status">
+  {% include "salon/partials/icon.html" with name="check" cls="size-6 shrink-0" %}
+  <div><p class="font-semibold">You're booked, {{ appointment.client.first_name }}!</p><p class="text-sm">Keep this page's link: it's how you can move or cancel your appointment.</p></div>
+</div>
+{% endif %}
+<article class="card overflow-hidden">
+  <div class="bg-plum-900 px-6 py-5 text-white">
+    <p class="text-sm text-plum-200">{{ appointment.starts_at|date:"l" }}</p>
+    <h1 class="text-3xl font-semibold">{{ appointment.starts_at|date:"j F Y" }} · {{ appointment.starts_at|time:"H:i" }}</h1>
+  </div>
+  <dl class="grid gap-4 px-6 py-5 sm:grid-cols-3">
+    <div><dt class="text-xs text-muted">Service</dt><dd class="font-semibold">{{ appointment.service.name }}</dd></div>
+    <div><dt class="text-xs text-muted">With</dt><dd class="font-semibold">{{ appointment.staff.display_name }}</dd></div>
+    <div><dt class="text-xs text-muted">Status</dt><dd>{% status_badge appointment.status %}</dd></div>
+    <div><dt class="text-xs text-muted">Until</dt><dd class="font-semibold">{{ appointment.ends_at|time:"H:i" }}</dd></div>
+    <div><dt class="text-xs text-muted">Price</dt><dd class="font-semibold">{{ appointment.price|money:salon }}</dd></div>
+    {% if salon.address %}<div><dt class="text-xs text-muted">Where</dt><dd class="text-sm">{{ salon.address }}</dd></div>{% endif %}
+  </dl>
+  <div class="border-t border-line px-6 py-4">
+    {% if can_change %}
+      <div class="flex flex-wrap items-center gap-2">
+        <a class="btn-secondary" href="{% url 'manage-move' appointment.manage_token %}">Change time</a>
+        <details class="group">
+          <summary class="btn-danger cursor-pointer list-none">Cancel appointment</summary>
+          <form method="post" action="{% url 'manage-cancel' appointment.manage_token %}" class="mt-3 flex flex-wrap items-center gap-2">{% csrf_token %}<span class="text-sm">Are you sure?</span><button class="btn-danger btn-sm" data-confirm-cancel>Yes, cancel it</button></form>
+        </details>
+      </div>
+      <p class="mt-3 text-xs text-muted">You can change or cancel online until {{ salon.cancel_cutoff_hours }} hours before your appointment.</p>
+    {% elif appointment.status == "booked" or appointment.status == "confirmed" %}
+      <p class="text-sm">It's too close to your appointment to change it online. Please call us{% if salon.phone %} on <a class="text-plum-700 underline" href="tel:{{ salon.phone|cut:' ' }}">{{ salon.phone }}</a>{% endif %}.</p>
+    {% elif appointment.status == "cancelled" %}
+      <p class="text-sm">This appointment is cancelled. <a class="font-semibold text-plum-700 underline" href="{% url 'online' %}">Book another time</a></p>
+    {% else %}
+      <p class="text-sm text-muted">Thanks for visiting {{ salon.name }}.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

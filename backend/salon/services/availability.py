@@ -216,11 +216,13 @@ def find_slots(
     staff: User | None = None,
     online: bool = False,
     salon: SalonSettings | None = None,
+    exclude_appointment_id: int | None = None,
 ) -> list[Slot]:
     """Bookable start times for ``service`` on local ``day``, by one stylist or anyone.
 
     For "anyone", each slot lists the stylists free at that time, least-booked first, so
-    the first one is the fair pick.
+    the first one is the fair pick. ``exclude_appointment_id`` ignores one appointment, so
+    moving it can offer times that overlap where it is now.
     """
     salon = salon or SalonSettings.load()
     tz = salon.tz
@@ -237,7 +239,10 @@ def find_slots(
         candidates = [(s, d) for s, d in candidates if s.pk == staff.pk]
 
     earliest = earliest_start(now, salon, online=online)
-    days = [staff_day(s, d, day, salon) for s, d in candidates]
+    days = [
+        staff_day(s, d, day, salon, exclude_appointment_id=exclude_appointment_id)
+        for s, d in candidates
+    ]
     days.sort(key=lambda sd: (sd.booked_minutes, sd.staff.display_name))
 
     by_start: dict[datetime, Slot] = {}

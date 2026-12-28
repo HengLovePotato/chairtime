@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+{% load salon_tags %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="text-3xl font-semibold">Team report</h1><p class="mt-1 text-sm text-muted">{{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}</p></div>
+  <form method="get" class="flex flex-wrap items-end gap-2">
+    <div><label class="label" for="from">From</label><input id="from" class="input py-1.5" type="date" name="from" value="{{ start|iso }}"></div>
+    <div><label class="label" for="to">To</label><input id="to" class="input py-1.5" type="date" name="to" value="{{ end|iso }}"></div>
+    <button class="btn-secondary">Show</button>
+  </form>
+</div>
+<p class="mt-3 flex flex-wrap gap-2 text-sm">{% for label, s, e in presets %}<a class="badge border border-line bg-white px-3 py-1 text-ink hover:bg-plum-50" href="?from={{ s|iso }}&amp;to={{ e|iso }}">{{ label }}</a>{% endfor %}</p>
+{% with t=report.totals %}
+<dl class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+  <div class="card px-4 py-3"><dt class="text-xs text-muted">Takings (completed)</dt><dd class="mt-1 text-2xl font-semibold">{{ t.revenue|money:salon }}</dd></div>
+  <div class="card px-4 py-3"><dt class="text-xs text-muted">Completed</dt><dd class="mt-1 text-2xl font-semibold">{{ t.completed }}</dd></div>
+  <div class="card px-4 py-3"><dt class="text-xs text-muted">Utilisation</dt><dd class="mt-1 text-2xl font-semibold">{{ t.utilisation }}%</dd></div>
+  <div class="card px-4 py-3"><dt class="text-xs text-muted">No-show rate</dt><dd class="mt-1 text-2xl font-semibold">{{ t.no_show_rate }}%</dd></div>
+  <div class="card px-4 py-3"><dt class="text-xs text-muted">Late cancellations</dt><dd class="mt-1 text-2xl font-semibold">{{ t.late_cancellations }} <span class="text-sm font-normal text-muted">of {{ t.cancellations }}</span></dd></div>
+</dl>
+{% endwith %}
+<section class="card mt-6 overflow-x-auto">
+  <h2 class="border-b border-line px-4 py-3 text-lg font-semibold">By stylist</h2>
+  <table class="table">
+    <thead><tr><th>Stylist</th><th>Utilisation</th><th class="text-right">Rostered</th><th class="text-right">Booked</th><th class="text-right">Completed</th><th class="text-right">No-shows</th><th class="text-right">Cancelled</th><th class="text-right">Takings</th></tr></thead>
+    <tbody>
+      {% for r in report.rows %}
+      <tr>
+        <td class="font-semibold"><span class="mr-2 inline-block size-2.5 rounded-full" style="background: {{ r.staff.color }}"></span>{{ r.staff.display_name }}</td>
+        <td class="min-w-40"><div class="flex items-center gap-2"><div class="h-2 flex-1 rounded-full bg-plum-50" role="img" aria-label="{{ r.utilisation }}% utilised"><div class="h-2 rounded-full bg-plum-500" style="width: {{ r.utilisation }}%"></div></div><span class="w-10 text-right tabular-nums">{{ r.utilisation }}%</span></div></td>
+        <td class="text-right tabular-nums">{{ r.working_minutes|hours }}</td>
+        <td class="text-right tabular-nums">{{ r.booked_minutes|hours }}</td>
+        <td class="text-right tabular-nums">{{ r.completed }}</td>
+        <td class="text-right tabular-nums">{{ r.no_shows }} <span class="text-xs text-muted">({{ r.no_show_rate }}%)</span></td>
+        <td class="text-right tabular-nums">{{ r.cancellations }}{% if r.late_cancellations %} <span class="text-xs text-muted">({{ r.late_cancellations }} late)</span>{% endif %}</td>
+        <td class="text-right tabular-nums">{{ r.revenue|money:salon }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card mt-6 overflow-x-auto">
+  <h2 class="border-b border-line px-4 py-3 text-lg font-semibold">Services completed</h2>
+  <table class="table">
+    <thead><tr><th>Service</th><th class="text-right">Completed</th><th class="text-right">Takings</th></tr></thead>
+    <tbody>{% for name, count, revenue in report.services %}<tr><td>{{ name }}</td><td class="text-right tabular-nums">{{ count }}</td><td class="text-right tabular-nums">{{ revenue|money:salon }}</td></tr>{% empty %}<tr><td colspan="3" class="py-8 text-center text-muted">No completed appointments in this period.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<p class="mt-3 text-xs text-muted">Utilisation = booked chair minutes ÷ rostered minutes after time off. No-show rate = no-shows ÷ (completed + no-shows).</p>
+{% endblock %}

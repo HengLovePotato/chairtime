@@ -9,4 +9,4 @@ from .models import SalonSettings
 
 def salon(request: HttpRequest) -> dict[str, Any]:
     """Expose the salon settings to every template as ``salon``."""
-    return {"salon": SalonSettings.load()}
+    return {"salon": getattr(request, "salon", None) or SalonSettings.load()}

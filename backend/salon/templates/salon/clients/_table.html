@@ -1,0 +1,28 @@
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Client</th><th>Contact</th><th class="text-right">Visits</th><th>Last visit</th><th>Next</th><th><span class="sr-only">Flags</span></th></tr></thead>
+    <tbody>
+      {% for c in page.object_list %}
+      <tr class="hover:bg-plum-50/50">
+        <td><a class="font-semibold text-ink hover:text-plum-700 hover:underline" href="{% url 'client' c.pk %}">{{ c.full_name }}</a></td>
+        <td class="text-muted">{{ c.phone|default:"" }}<br class="sm:hidden"><span class="hidden sm:inline">{% if c.phone and c.email %} · {% endif %}</span>{{ c.email|default:"" }}</td>
+        <td class="text-right tabular-nums">{{ c.visits }}</td>
+        <td class="whitespace-nowrap">{{ c.last_visit|date:"j M Y"|default:"–" }}</td>
+        <td class="whitespace-nowrap">{% if c.next_visit %}{{ c.next_visit|date:"D j M, H:i" }}{% else %}–{% endif %}</td>
+        <td>{% if c.no_shows >= threshold %}<span class="badge bg-amber-100 text-amber-900" title="{{ c.no_shows }} no-shows in the last year">{% include "salon/partials/icon.html" with name="flag" cls="size-3" %}No-shows</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="py-10 text-center text-muted">{% if q %}No clients match “{{ q }}”.{% else %}No clients yet.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
+  <span class="text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} clients</span>
+  <span class="flex gap-2">
+    {% if page.has_previous %}<a class="btn-secondary btn-sm" href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    {% if page.has_next %}<a class="btn-secondary btn-sm" href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </span>
+</nav>
+{% endif %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<main id="main" class="grid min-h-dvh lg:grid-cols-2">
+  <section class="relative hidden overflow-hidden bg-plum-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+    <div class="flex items-center gap-3">
+      <span class="grid size-11 place-items-center rounded-2xl bg-clay-500 text-white">{% include "salon/partials/icon.html" with name="scissors" %}</span>
+      <span class="font-display text-2xl font-semibold">Chairtime</span>
+    </div>
+    <div class="max-w-md">
+      <h1 class="text-4xl leading-tight font-semibold">Every chair booked right, every client back on time.</h1>
+      <p class="mt-4 text-plum-100/80">Live day sheet, double-booking-proof scheduling, online booking and a call list of clients who are due back.</p>
+    </div>
+    <p class="text-sm text-plum-200">{{ salon.name }}</p>
+    <div aria-hidden="true" class="absolute -right-24 -bottom-24 size-96 rounded-full bg-clay-500/20 blur-3xl"></div>
+  </section>
+  <section class="flex items-center justify-center p-6">
+    <div class="w-full max-w-sm">
+      <h2 class="text-3xl font-semibold">Sign in</h2>
+      <p class="mt-1 text-sm text-muted">Team members only. Clients can <a class="font-medium text-plum-700 underline" href="{% url 'online' %}">book online</a>.</p>
+      <form method="post" class="mt-8 space-y-4" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div>
+          <label class="label" for="{{ form.username.id_for_label }}">Email</label>
+          {{ form.username }}
+          {% for e in form.username.errors %}<p class="error">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for e in form.password.errors %}<p class="error">{{ e }}</p>{% endfor %}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn-primary w-full py-2.5">Sign in</button>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}

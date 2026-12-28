@@ -1,0 +1,17 @@
+{% if q|length < 2 %}
+  <p class="px-1 text-xs text-muted">Type at least two letters of a name, phone or email.</p>
+{% elif not results %}
+  <p class="px-1 text-xs text-muted">No client matches “{{ q }}”. Add them as a new client below.</p>
+{% else %}
+  <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Matching clients">
+    {% for c in results %}
+    <label class="relative block">
+      <input class="peer sr-only" type="radio" name="client" value="{{ c.pk }}">
+      <span class="block cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-sm peer-checked:border-plum-600 peer-checked:bg-plum-50 peer-focus-visible:ring-2 peer-focus-visible:ring-plum-200">
+        <span class="block font-semibold">{{ c.full_name }}</span>
+        <span class="block text-xs text-muted">{{ c.phone|default:"" }}{% if c.phone and c.email %} · {% endif %}{{ c.email|default:"" }}</span>
+      </span>
+    </label>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% load salon_tags %}
+{% block title %}{{ day|date:"D j M" }}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="text-sm font-medium text-muted">{% if is_today %}Today · {% endif %}{{ day|date:"l" }}</p>
+    <h1 class="text-3xl font-semibold sm:text-4xl">{{ day|date:"j F Y" }}</h1>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a class="btn-secondary px-3" href="?date={{ prev_day|iso }}" data-shortcut="prev" aria-label="Previous day" title="Previous day (←)">{% include "salon/partials/icon.html" with name="arrow-left" cls="size-4" %}</a>
+    <a class="btn-secondary" href="?date={{ today|iso }}" data-shortcut="today" title="Today (T)">Today</a>
+    <a class="btn-secondary px-3" href="?date={{ next_day|iso }}" data-shortcut="next" aria-label="Next day" title="Next day (→)">{% include "salon/partials/icon.html" with name="arrow-right" cls="size-4" %}</a>
+    <form method="get" data-autosubmit>
+      <label class="sr-only" for="pick-day">Go to date</label>
+      <input id="pick-day" class="input py-1.5" type="date" name="date" value="{{ day|iso }}">
+    </form>
+    {% if me.is_front_desk %}<a class="btn-primary" href="{% url 'book' %}?date={{ day|iso }}" data-shortcut="new" title="New booking (N)">{% include "salon/partials/icon.html" with name="plus" cls="size-4" %}New booking</a>{% endif %}
+  </div>
+</div>
+{% include "salon/day/_sheet.html" %}
+{% if open_id %}<button type="button" class="hidden" data-open-panel="{{ open_id }}" hx-get="{% url 'appointment' open_id %}" hx-target="#panel-body"></button>{% endif %}
+{% endblock %}

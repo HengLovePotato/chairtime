@@ -1,0 +1,19 @@
+{% load salon_tags %}
+<nav class="flex flex-col gap-1" aria-label="Main">
+  <a class="nav-link" href="{% url 'day' %}" {% nav_current 'day' %}>{% include "salon/partials/icon.html" with name="calendar" %}Day sheet</a>
+  {% if user.is_front_desk %}
+    <a class="nav-link" href="{% url 'book' %}" {% nav_current 'book' %}>{% include "salon/partials/icon.html" with name="plus" %}New booking</a>
+  {% endif %}
+  <a class="nav-link" href="{% url 'clients' %}" {% nav_current 'clients' 'client' 'client-new' 'client-edit' %}>{% include "salon/partials/icon.html" with name="users" %}Clients</a>
+  {% if user.is_front_desk %}
+    <a class="nav-link" href="{% url 'due-back' %}" {% nav_current 'due-back' %}>{% include "salon/partials/icon.html" with name="phone" %}Due back</a>
+  {% endif %}
+  {% if user.is_owner %}
+    <p class="mt-5 mb-1 px-3 text-[11px] font-semibold tracking-wider text-plum-200/70 uppercase">Owner</p>
+    <a class="nav-link" href="{% url 'reports' %}" {% nav_current 'reports' %}>{% include "salon/partials/icon.html" with name="chart" %}Reports</a>
+    <a class="nav-link" href="{% url 'team' %}" {% nav_current 'team' 'team-member' 'team-new' %}>{% include "salon/partials/icon.html" with name="team" %}Team &amp; hours</a>
+    <a class="nav-link" href="{% url 'services' %}" {% nav_current 'services' 'service-new' 'service-edit' %}>{% include "salon/partials/icon.html" with name="scissors" %}Services</a>
+    <a class="nav-link" href="{% url 'settings' %}" {% nav_current 'settings' %}>{% include "salon/partials/icon.html" with name="cog" %}Settings</a>
+  {% endif %}
+  <a class="nav-link mt-5" href="{% url 'online' %}" target="_blank" rel="noopener">{% include "salon/partials/icon.html" with name="globe" %}Online booking page <span aria-hidden="true">↗</span></a>
+</nav>

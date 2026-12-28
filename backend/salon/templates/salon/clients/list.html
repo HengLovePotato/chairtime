@@ -1,0 +1,13 @@
+{% extends "layouts/app.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="text-3xl font-semibold">Clients</h1><p class="mt-1 text-sm text-muted">Everyone who has booked, with their visits and no-show record.</p></div>
+  {% if can_edit %}<a class="btn-primary" href="{% url 'client-new' %}">{% include "salon/partials/icon.html" with name="plus" cls="size-4" %}Add client</a>{% endif %}
+</div>
+<form class="mt-6" method="get" role="search">
+  <label class="sr-only" for="client-q">Search clients</label>
+  <input id="client-q" class="input max-w-md" type="search" name="q" value="{{ q }}" placeholder="Search name, phone or email" data-shortcut="search" hx-get="{% url 'clients' %}" hx-trigger="input changed delay:300ms, search" hx-target="#client-table" hx-push-url="true" autocomplete="off">
+</form>
+<div id="client-table" class="mt-4">{% include "salon/clients/_table.html" %}</div>
+{% endblock %}

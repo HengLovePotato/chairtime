@@ -1,0 +1,11 @@
+{% extends "layouts/app.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-semibold">Salon settings</h1>
+<p class="mt-1 text-sm text-muted">Your salon's details and the booking rules clients see online.</p>
+<form method="post" class="card mt-6 max-w-3xl space-y-4 p-5" novalidate>
+  {% csrf_token %}
+  {% include "salon/partials/form_fields.html" %}
+  <button class="btn-primary">Save settings</button>
+</form>
+{% endblock %}

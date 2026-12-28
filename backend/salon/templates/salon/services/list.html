@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% load salon_tags %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="text-3xl font-semibold">Services</h1><p class="mt-1 text-sm text-muted">Durations, clean-up buffers, prices and when to invite clients back.</p></div>
+  <a class="btn-primary" href="{% url 'service-new' %}">{% include "salon/partials/icon.html" with name="plus" cls="size-4" %}Add service</a>
+</div>
+<div class="card mt-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Service</th><th>Time</th><th>Buffer</th><th class="text-right">Price</th><th>Rebook</th><th>Who</th><th>Online</th></tr></thead>
+    <tbody>
+    {% for s in services %}
+      <tr class="{% if not s.is_active %}opacity-50{% endif %}">
+        <td><a class="font-semibold hover:underline" href="{% url 'service-edit' s.pk %}">{{ s.name }}</a><br><span class="text-xs text-muted">{{ s.category }}{% if not s.is_active %} · not offered{% endif %}</span></td>
+        <td class="whitespace-nowrap">{{ s.duration_minutes|minutes }}</td>
+        <td class="whitespace-nowrap">{% if s.buffer_minutes %}{{ s.buffer_minutes }} min{% else %}–{% endif %}</td>
+        <td class="text-right tabular-nums whitespace-nowrap">{{ s.price|money:salon }}</td>
+        <td class="whitespace-nowrap">{% if s.rebook_after_days %}{{ s.rebook_after_days }} days{% else %}–{% endif %}</td>
+        <td>{{ s.performers_count }}</td>
+        <td>{% if s.online_bookable %}<span class="badge bg-emerald-50 text-emerald-800">Yes</span>{% else %}<span class="badge bg-stone-100 text-stone-600">Desk only</span>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="py-10 text-center text-muted">No services yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
