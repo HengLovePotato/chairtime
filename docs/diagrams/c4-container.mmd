@@ -1,0 +1,14 @@
+C4Container
+    title Containers: Chairtime
+    Person(user, "Team member or client", "Web browser")
+    System_Boundary(sys, "Chairtime") {
+        Container(web, "Web tier", "nginx", "Proxies requests, compresses, caches static files, security headers")
+        Container(app, "Django app", "Python 3.13, Django 6.1, DRF, gunicorn", "Server-rendered htmx pages, REST API /api/v1, domain services")
+        Container(assets, "Browser assets", "Tailwind 4, htmx 2, TypeScript (Vite)", "CSS and small enhancements served as static files")
+        ContainerDb(db, "Database", "PostgreSQL 16", "Salon data; exclusion and CHECK constraints guard integrity")
+    }
+    Rel(user, web, "HTTPS")
+    Rel(web, app, "HTTP", "proxy_pass")
+    Rel(app, assets, "Serves via WhiteNoise")
+    Rel(app, db, "SQL", "psycopg 3")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

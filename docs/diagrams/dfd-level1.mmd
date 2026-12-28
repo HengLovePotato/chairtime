@@ -1,0 +1,36 @@
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 160}}}%%
+%% Solid arrows carry data in the arrow's direction.
+%% Dotted arrows are lookups: the process reads from the store.
+flowchart LR
+    client(["Client"])
+    desk(["Owner / reception"])
+    stylist(["Stylist"])
+
+    p1(("1 Find<br/>free times"))
+    p2(("2 Book<br/>or move"))
+    p3(("3 Run the<br/>appointment"))
+    p4(("4 Manage team<br/>and services"))
+    p5(("5 Insights"))
+
+    d1[("D1 Rota, time off")]
+    d2[("D2 Services, skills")]
+    d5[("D5 Settings")]
+    d3[("D3 Appointments, events")]
+    d4[("D4 Clients")]
+
+    client <-->|"day / slots"| p1
+    desk <-->|"day / slots"| p1
+    client <-->|"details / link"| p2
+    desk -->|"slot, client"| p2
+    client -->|"cancel"| p3
+    stylist -->|"check in…"| p3
+    desk -->|"status changes"| p3
+    desk -->|"set-up"| p4
+    p5 -->|"reports"| desk
+
+    p1 -.-> d1 & d2 & d5 & d3
+    p2 -->|"write"| d3
+    p2 -->|"match"| d4
+    p3 -->|"write"| d3
+    p4 -->|"write"| d1 & d2 & d5
+    p5 -.-> d3 & d4

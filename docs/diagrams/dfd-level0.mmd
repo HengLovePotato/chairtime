@@ -1,0 +1,11 @@
+flowchart LR
+    client(["Client"])
+    desk(["Owner / reception"])
+    stylist(["Stylist"])
+    sys(("0<br/>Chairtime"))
+    client -- "service, time, contact details,<br/>cancel / move requests" --> sys
+    sys -- "free times, confirmation,<br/>private manage link" --> client
+    desk -- "bookings, status changes, clients,<br/>rota, services, settings" --> sys
+    sys -- "day sheet, due-back list,<br/>team report" --> desk
+    stylist -- "check-in, start, complete" --> sys
+    sys -- "own day, client file" --> stylist

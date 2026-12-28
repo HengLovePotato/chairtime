@@ -1,0 +1,18 @@
+flowchart LR
+    browser["Browser<br/>(desktop, tablet, phone)"]
+    subgraph host["Docker host (docker compose)"]
+        subgraph webc["web: nginx:1.29-alpine"]
+            nginx["nginx :80<br/>published as :8080"]
+        end
+        subgraph apic["api: python:3.13-slim"]
+            entry["entrypoint:<br/>migrate → seed (optional)"]
+            gunicorn["gunicorn :8000<br/>3 workers · WhiteNoise static"]
+        end
+        subgraph dbc["db: postgres:16-alpine"]
+            pg[("PostgreSQL :5432<br/>volume db-data")]
+        end
+    end
+    browser -- "HTTP(S)" --> nginx
+    nginx -- "proxy_pass" --> gunicorn
+    entry --> gunicorn
+    gunicorn -- "psycopg 3" --> pg

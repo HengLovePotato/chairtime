@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph http["HTTP layer (salon.web, salon.api)"]
+        webviews["htmx views<br/>desk · office · public · auth"]
+        apiviews["DRF views + serializers<br/>/api/v1"]
+        perms["Permissions<br/>owner / front desk / stylist"]
+    end
+    subgraph services["Domain services (salon.services)"]
+        avail["availability<br/>free slots, check_slot"]
+        booking["booking<br/>book, reschedule, client standing"]
+        lifecycle["lifecycle<br/>state machine"]
+        insights["insights<br/>day sheet, due back, report"]
+        staffing["staffing<br/>rota, skills"]
+        clock["clock<br/>now()"]
+    end
+    models["Models (salon.models, accounts.models)"]
+    db[("PostgreSQL")]
+
+    webviews --> perms
+    apiviews --> perms
+    webviews --> avail & booking & lifecycle & insights & staffing
+    apiviews --> avail & booking & lifecycle & insights & staffing
+    booking --> avail
+    lifecycle --> avail
+    lifecycle --> booking
+    avail & booking & lifecycle & insights & staffing --> models
+    booking & lifecycle --> clock
+    models --> db

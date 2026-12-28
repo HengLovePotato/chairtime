@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> booked: book (desk or online)
+    booked --> confirmed: confirm (desk, before start)
+    booked --> checked_in: check_in (from 2 h before)
+    confirmed --> checked_in: check_in
+    checked_in --> in_service: start
+    checked_in --> completed: complete (after start)
+    in_service --> completed: complete
+    booked --> cancelled: cancel (before start, late if within cut-off)
+    confirmed --> cancelled: cancel
+    booked --> no_show: no_show (after start)
+    confirmed --> no_show: no_show
+    cancelled --> booked: reinstate (future and still free)
+    no_show --> booked: reinstate
+    confirmed --> booked: client moves online
+    completed --> [*]
+    note right of booked
+        reschedule keeps the status for the desk,
+        a client's own move needs re-confirming
+    end note

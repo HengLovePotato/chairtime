@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor R as Reception
+    participant B as Browser (htmx)
+    participant V as Django view
+    participant A as availability
+    participant K as booking
+    participant P as PostgreSQL
+
+    R->>B: Choose service, "Anyone", day
+    B->>V: GET /book/slots/?service&date (hx-sync queue last)
+    V->>A: find_slots(service, day, now)
+    A->>P: rota, time off, blocking appointments
+    A-->>V: slots with free stylists (least booked first)
+    V-->>B: slot grid partial
+    R->>B: Pick 11:00 + client, Book
+    B->>V: POST /book/ slot=11:00|
+    V->>K: book(service, start, client, staff=None)
+    K->>A: find_slots again (fresh)
+    loop each free stylist, fairest first
+        K->>P: BEGIN, SELECT … FROM user WHERE id=… FOR UPDATE
+        K->>A: check_slot (hours, time off, overlap)
+        K->>P: INSERT appointment (exclusion constraint)
+        alt ok
+            K->>P: INSERT event 'booked', COMMIT
+        else SlotUnavailable / 23P01
+            K->>P: ROLLBACK, try next stylist
+        end
+    end
+    alt booked
+        V-->>B: 302 /?date=…&open=id
+        B->>V: GET panel (hx-trigger=load)
+    else nobody free
+        V-->>B: 422 form "That time is no longer available."
+    end

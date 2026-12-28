@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor U as Team member
+    participant B as Browser
+    participant D as Django (LoginView)
+    participant C as Cache (attempt counter)
+    participant P as PostgreSQL
+
+    U->>B: Open /
+    B->>D: GET /
+    D-->>B: 302 /login/?next=/
+    B->>D: GET /login/
+    D-->>B: Form + csrftoken cookie
+    U->>B: Email + password
+    B->>D: POST /login/ (csrfmiddlewaretoken)
+    D->>C: failures for this IP?
+    alt 10 or more in 15 min
+        D-->>B: 429 "Too many attempts"
+    else allowed
+        D->>P: SELECT user WHERE lower(email)=…
+        alt password ok and active
+            D->>C: reset counter
+            D->>P: INSERT session
+            D-->>B: 302 / + sessionid (HttpOnly, SameSite=Lax)
+            B->>D: GET / (session cookie)
+            D-->>B: Day sheet
+            Note over B,D: htmx requests send X-CSRFToken from hx-headers,<br/>the API uses the same session + header
+        else wrong
+            D->>C: increment counter
+            D-->>B: 200 form "Email or password is wrong."
+        end
+    end

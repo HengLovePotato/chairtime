@@ -1,0 +1,10 @@
+C4Context
+    title System context: Chairtime
+    Person(client, "Client", "Books, moves or cancels online with a private link")
+    Person(desk, "Owner and reception", "Runs the day, books clients, manages team, services and settings")
+    Person(stylist, "Stylist", "Works from the day sheet: check-in, start, complete")
+    System(chairtime, "Chairtime", "Appointment booking for a salon or barbershop: availability, bookings, lifecycle, clients and reports")
+    Rel(client, chairtime, "Books online", "HTTPS")
+    Rel(desk, chairtime, "Runs the salon", "HTTPS")
+    Rel(stylist, chairtime, "Runs their chair", "HTTPS")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

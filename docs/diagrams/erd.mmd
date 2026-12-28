@@ -1,0 +1,96 @@
+erDiagram
+    accounts_user ||--o{ salon_staffservice : "performs"
+    salon_service ||--o{ salon_staffservice : "performed by"
+    accounts_user ||--o{ salon_workinghours : "works"
+    accounts_user ||--o{ salon_timeoff : "is off"
+    accounts_user ||--o{ salon_appointment : "serves (staff)"
+    accounts_user |o--o{ salon_appointment : "created_by"
+    salon_client ||--o{ salon_appointment : "books"
+    salon_service ||--o{ salon_appointment : "for"
+    salon_appointment ||--o{ salon_appointmentevent : "history"
+    accounts_user |o--o{ salon_appointmentevent : "actor"
+
+    accounts_user {
+        bigint id PK
+        varchar email UK "lower(email) unique"
+        varchar display_name
+        varchar role "owner | reception | stylist"
+        bool takes_bookings
+        varchar color "hex"
+        bool is_active
+    }
+    salon_salonsettings {
+        bigint id PK "always 1"
+        varchar name
+        varchar timezone "IANA"
+        char currency "ISO 4217"
+        smallint slot_step_minutes "5|10|15|20|30|60"
+        int min_notice_minutes
+        smallint booking_horizon_days
+        smallint cancel_cutoff_hours
+        smallint no_show_flag_threshold
+        bool online_booking_enabled
+    }
+    salon_service {
+        bigint id PK
+        varchar name UK "lower(name) unique"
+        smallint duration_minutes "5-480"
+        smallint buffer_minutes "0-120"
+        numeric price ">= 0"
+        smallint rebook_after_days "null or 1-365"
+        bool online_bookable
+        bool is_active
+    }
+    salon_staffservice {
+        bigint id PK
+        bigint staff_id FK
+        bigint service_id FK
+        smallint duration_override "null or 5-480"
+    }
+    salon_workinghours {
+        bigint id PK
+        bigint staff_id FK
+        smallint weekday "0-6"
+        time start_time
+        time end_time "> start_time"
+    }
+    salon_timeoff {
+        bigint id PK
+        bigint staff_id FK
+        timestamptz starts_at
+        timestamptz ends_at "> starts_at"
+        varchar reason
+    }
+    salon_client {
+        bigint id PK
+        varchar first_name
+        varchar last_name
+        varchar email UK "nullable, lower() unique"
+        varchar phone
+        text notes
+    }
+    salon_appointment {
+        bigint id PK
+        bigint client_id FK
+        bigint staff_id FK
+        bigint service_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        timestamptz blocked_until "ends_at + buffer"
+        varchar status
+        varchar source "desk | online"
+        numeric price "snapshot"
+        varchar manage_token UK
+        bool late_cancellation
+        bigint created_by_id FK
+    }
+    salon_appointmentevent {
+        bigint id PK
+        bigint appointment_id FK
+        varchar kind
+        varchar from_status
+        varchar to_status
+        bigint actor_id FK
+        varchar actor_label
+        timestamptz at
+    }
