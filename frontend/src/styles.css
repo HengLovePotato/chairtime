@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+
+/* Tailwind scans the Django templates for class names. */
+@source "../../backend/templates";
+@source "../../backend/salon/templates";
+@source "./";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+
+  --color-paper: #f7f4ef;
+  --color-ink: #211b26;
+  --color-muted: #6c6473;
+  --color-line: #e6dfd5;
+
+  --color-plum-50: #f6f1fa;
+  --color-plum-100: #ece1f5;
+  --color-plum-200: #d8c2ea;
+  --color-plum-500: #7b4aa6;
+  --color-plum-600: #66368f;
+  --color-plum-700: #542a77;
+  --color-plum-900: #2f1744;
+
+  --color-clay-100: #fbe7df;
+  --color-clay-500: #d8694a;
+  --color-clay-600: #bd5236;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-plum-500);
+    outline-offset: 2px;
+  }
+  [x-cloak],
+  .htmx-indicator {
+    display: none;
+  }
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    display: inline-flex;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgb(33_27_38/0.04)];
+  }
+  .btn-primary {
+    @apply btn bg-plum-600 text-white hover:bg-plum-700;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:bg-plum-50;
+  }
+  .btn-danger {
+    @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
+  }
+  .btn-success {
+    @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-plum-50 hover:text-ink;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-ink;
+  }
+  .input {
+    @apply block w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink shadow-xs
+      placeholder:text-muted/70 focus:border-plum-500 focus:ring-2 focus:ring-plum-200 focus:outline-none;
+  }
+  .help {
+    @apply mt-1 text-xs text-muted;
+  }
+  .error {
+    @apply mt-1 text-xs font-medium text-rose-700;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-plum-100/80 hover:bg-white/10 hover:text-white;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-white/15 text-white;
+  }
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-line px-4 py-2 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+  .table td {
+    @apply border-b border-line/70 px-4 py-3 align-middle;
+  }
+  .table tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* Appointment status colours, shared by badges and grid cards. */
+  .status-booked {
+    @apply border-sky-300 bg-sky-50 text-sky-900;
+  }
+  .status-confirmed {
+    @apply border-indigo-300 bg-indigo-50 text-indigo-900;
+  }
+  .status-checked_in {
+    @apply border-amber-300 bg-amber-50 text-amber-900;
+  }
+  .status-in_service {
+    @apply border-plum-500 bg-plum-100 text-plum-900;
+  }
+  .status-completed {
+    @apply border-emerald-300 bg-emerald-50 text-emerald-900;
+  }
+  .status-cancelled {
+    @apply border-stone-300 bg-stone-100 text-stone-500 line-through;
+  }
+  .status-no_show {
+    @apply border-rose-300 bg-rose-50 text-rose-800;
+  }
+
+  .slot {
+    @apply cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-center text-sm font-semibold tabular-nums
+      hover:border-plum-500 hover:bg-plum-50;
+  }
+  input:checked + .slot {
+    @apply border-plum-600 bg-plum-600 text-white;
+  }
+  input:focus-visible + .slot {
+    @apply ring-2 ring-plum-200;
+  }
+}
+
+/* Day sheet grid: 1 minute = var(--ppm) pixels. */
+.day-grid {
+  --ppm: 1.6px;
+}
+.day-grid .block {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: calc(var(--top) * var(--ppm));
+  height: calc(var(--h) * var(--ppm));
+}
+.day-grid .hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--top) * var(--ppm));
+}
+.closed-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgb(108 100 115 / 0.08) 6px 12px
+  );
+}
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-clay-500);
+  z-index: 20;
+  pointer-events: none;
+}
+.now-line::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--color-clay-500);
+}
+
+#panel[open] {
+  animation: slide-in 0.18s ease-out;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel[open] {
+    animation: none;
+  }
+}
