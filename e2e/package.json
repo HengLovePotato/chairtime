@@ -1,0 +1,18 @@
+{
+  "name": "chairtime-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser journeys for Chairtime against a running, seeded server.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "screenshots": "playwright test --project=screenshots",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}
