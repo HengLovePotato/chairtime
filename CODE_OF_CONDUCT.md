@@ -40,7 +40,7 @@ project elsewhere.
 
 Report unacceptable behaviour privately to the maintainers through the contact listed on the
 repository owner's GitHub profile, or by opening a
-[private security advisory](https://github.com/YOUR-USERNAME/chairtime/security/advisories/new)
+[private security advisory](https://github.com/HengLovePotato/chairtime/security/advisories/new)
 if no other channel is available. Every report is reviewed promptly and fairly, and the
 reporter's privacy is respected.
 

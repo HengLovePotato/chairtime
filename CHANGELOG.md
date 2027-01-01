@@ -34,5 +34,5 @@ All notable changes to this project are documented here. The format is based on
 - Docker Compose stack (PostgreSQL, gunicorn, nginx), GitHub Actions CI and Dependabot.
 - Documentation: architecture (C4), database, API, ADRs, tutorial, how-to guides and diagrams.
 
-[Unreleased]: https://github.com/YOUR-USERNAME/chairtime/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/YOUR-USERNAME/chairtime/releases/tag/v0.1.0
+[Unreleased]: https://github.com/HengLovePotato/chairtime/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HengLovePotato/chairtime/releases/tag/v0.1.0

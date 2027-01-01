@@ -6,7 +6,7 @@
 
 **Appointment booking for salons and barbershops that can't double-book a chair, shares "anyone" bookings fairly and tells reception who is due back.**
 
-[![CI](https://github.com/YOUR-USERNAME/chairtime/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/chairtime/actions/workflows/ci.yml)
+[![CI](https://github.com/HengLovePotato/chairtime/actions/workflows/ci.yml/badge.svg)](https://github.com/HengLovePotato/chairtime/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7b4aa6.svg)](LICENSE)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab.svg)
 ![Django 6.1](https://img.shields.io/badge/django-6.1-0c4b33.svg)

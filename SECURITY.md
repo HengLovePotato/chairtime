@@ -9,7 +9,7 @@
 ## Reporting a vulnerability
 
 Please **don't** open a public issue. Use GitHub's
-[private vulnerability reporting](https://github.com/YOUR-USERNAME/chairtime/security/advisories/new)
+[private vulnerability reporting](https://github.com/HengLovePotato/chairtime/security/advisories/new)
 with steps to reproduce, the affected version or commit, and the impact you expect. You'll get
 an acknowledgement within a few days and a fix or mitigation plan once the report is confirmed.
 Please give us reasonable time to release a fix before disclosing it.
