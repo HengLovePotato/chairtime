@@ -2,7 +2,7 @@
 # Build context: the repository root (docker compose sets it), so the image can include the
 # frontend assets that the Django templates load.
 
-FROM node:22-alpine AS assets
+FROM node:26-alpine AS assets
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
